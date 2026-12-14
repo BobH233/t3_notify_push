@@ -420,6 +420,73 @@ test("latestRunCompletedAt is the completion key when run ids are absent", () =>
   assert.equal(events[0].eventType, "complete");
 });
 
+test("a run observed as queued then completed with the same run id notifies", () => {
+  const engine = new DiffEngine();
+  engine.processSnapshot(ENV, snapshot([thread("t1")]));
+  assert.deepEqual(
+    engine.processSnapshot(
+      ENV,
+      snapshot([thread("t1", { status: "queued", latestRunId: "run-1" })]),
+    ),
+    [],
+  );
+
+  const events = engine.processSnapshot(
+    ENV,
+    snapshot([
+      thread("t1", {
+        status: "idle",
+        latestRunId: "run-1",
+        latestRunCompletedAt: "2026-01-01T00:00:00.000Z",
+        latestVisibleMessage: { role: "assistant", text: "Fast run done." },
+      }),
+    ]),
+  );
+
+  assert.equal(events.length, 1);
+  assert.equal(events[0].eventType, "complete");
+  assert.equal(events[0].body, "Fast run done.");
+});
+
+test("a queued run present at baseline can still complete and notify", () => {
+  const engine = new DiffEngine();
+  assert.deepEqual(
+    engine.processSnapshot(
+      ENV,
+      snapshot([thread("t1", { status: "queued", latestRunId: "run-1" })]),
+    ),
+    [],
+  );
+
+  const events = engine.processSnapshot(
+    ENV,
+    snapshot([
+      thread("t1", {
+        status: "idle",
+        latestRunId: "run-1",
+        latestRunCompletedAt: "2026-01-01T00:00:00.000Z",
+      }),
+    ]),
+  );
+
+  assert.equal(events.length, 1);
+  assert.equal(events[0].eventType, "complete");
+});
+
+test("queued to completed without a timestamp notifies once", () => {
+  const engine = new DiffEngine();
+  engine.processSnapshot(
+    ENV,
+    snapshot([thread("t1", { status: "queued", latestRunId: "run-1" })]),
+  );
+
+  const completed = snapshot([
+    thread("t1", { status: "completed", latestRunId: "run-1" }),
+  ]);
+  assert.equal(engine.processSnapshot(ENV, completed).length, 1);
+  assert.deepEqual(engine.processSnapshot(ENV, completed), []);
+});
+
 test("new errors emit one error event and changed error text emits again", () => {
   const engine = new DiffEngine();
   engine.processSnapshot(

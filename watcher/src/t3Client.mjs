@@ -4,6 +4,7 @@ import {
   expandHome,
   isPlainObject,
   normalizeBaseUrl,
+  readResponseBody,
   stripBom,
   timeoutSignal,
   truncate,
@@ -65,19 +66,11 @@ async function requestJson(url, options = {}) {
   }
 
   let text = "";
+  let data = null;
   try {
-    text = await response.text();
+    ({ text, data } = await readResponseBody(response));
   } catch (error) {
     throw new T3ClientError("Could not read the T3 environment response", { cause: error });
-  }
-
-  let data = null;
-  if (text.trim()) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = null;
-    }
   }
 
   if (!response.ok) {
@@ -189,9 +182,9 @@ export async function renewAccessToken(baseUrl, accessToken, options = {}) {
 }
 
 export function tokenExpiresAtFromNow(expiresInSeconds, nowMs = Date.now()) {
-  const seconds = Number(expiresInSeconds);
+  const seconds = expiresInSeconds == null ? Number.NaN : Number(expiresInSeconds);
   const durationMs =
-    Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 60 * 60 * 1000;
+    Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : 60 * 60 * 1000;
   return new Date(nowMs + durationMs).toISOString();
 }
 

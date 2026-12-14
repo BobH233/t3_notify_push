@@ -356,12 +356,31 @@ function shouldEmitCompletion(thread, previous, notifySubagents) {
   const completedAtPresent = thread.latestRunCompletedAt != null;
 
   const transitionedFromActive = previous ? isActiveThreadState(previous) : false;
+
+  // A fast run can be observed first as `queued` (latestRunId already set) and
+  // only later as completed. Completion evidence appearing is a new event even
+  // when the run id did not change.
+  const completionEvidenceAppeared =
+    previous != null &&
+    completedAtPresent &&
+    previous.latestRunCompletedAt !== thread.latestRunCompletedAt;
+  const settledWithoutTimestamp =
+    previous != null &&
+    !isActiveThreadState(previous) &&
+    !SETTLED_STATUSES.has(previous.status) &&
+    thread.status === "completed";
   const advancedToNewRun =
     previous != null && runKey != null && runKey !== previousRunKey;
   const appearedCompleted =
     previous == null && runKey != null && (completedAtPresent || thread.status === "completed");
 
-  return transitionedFromActive || advancedToNewRun || appearedCompleted;
+  return (
+    transitionedFromActive ||
+    completionEvidenceAppeared ||
+    settledWithoutTimestamp ||
+    advancedToNewRun ||
+    appearedCompleted
+  );
 }
 
 function completionDedupeKey(thread, previous) {
@@ -487,9 +506,11 @@ export class DiffEngine {
       if (isBaseline) {
         const seeded = createThreadState(thread, nowIso);
         const runKey = runKeyFromFields(thread);
-        // Only completed/settled runs are historical. An active run that later
-        // completes must still produce a notification.
-        if (runKey && !isActiveThread(thread)) pushCapped(seeded.notifiedRunKeys, runKey);
+        // Only completed/settled runs are historical. Active or queued runs
+        // that later complete must still produce a notification.
+        if (runKey && !isActiveThread(thread) && thread.status !== "queued") {
+          pushCapped(seeded.notifiedRunKeys, runKey);
+        }
         if (thread.pendingRuntimeRequest?.id) {
           pushCapped(seeded.notifiedRequestIds, thread.pendingRuntimeRequest.id);
         }

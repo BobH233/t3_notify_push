@@ -1,4 +1,11 @@
-import { backoffDelay, delay, normalizeBaseUrl, timeoutSignal, truncate } from "./util.mjs";
+import {
+  backoffDelay,
+  delay,
+  normalizeBaseUrl,
+  readResponseBody,
+  timeoutSignal,
+  truncate,
+} from "./util.mjs";
 
 export const DEFAULT_PUSH_TIMEOUT_MS = 10_000;
 export const DEFAULT_PUSH_RETRIES = 2;
@@ -84,19 +91,12 @@ export class PushClient {
         });
 
         let text = "";
+        let data = null;
         try {
-          text = await response.text();
+          ({ text, data } = await readResponseBody(response));
         } catch {
           text = "";
-        }
-
-        let data = null;
-        if (text.trim()) {
-          try {
-            data = JSON.parse(text);
-          } catch {
-            data = null;
-          }
+          data = null;
         }
 
         if (response.ok) {
@@ -145,19 +145,12 @@ export class PushClient {
     });
 
     let text = "";
+    let data = null;
     try {
-      text = await response.text();
+      ({ text, data } = await readResponseBody(response));
     } catch {
       text = "";
-    }
-
-    let data = null;
-    if (text.trim()) {
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = null;
-      }
+      data = null;
     }
 
     return {

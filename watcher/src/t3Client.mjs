@@ -414,6 +414,7 @@ export async function fetchShellSnapshot(baseUrl, accessToken, options = {}) {
     headers: {
       Authorization: `${tokenType} ${token}`,
       Accept: "application/json",
+      "x-t3-orchestration-protocol": "2",
     },
     fetchImpl: opts.fetchImpl ?? globalThis.fetch,
     timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,

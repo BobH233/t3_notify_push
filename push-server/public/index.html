@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="color-scheme" content="dark">
+    <meta name="application-name" content="T3 Push">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="T3 Push">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="T3 Code 自托管 Web Push 通知">
+    <title>T3 Push</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10.3 21a2 2 0 0 0 3.4 0"></path>
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <h1>T3 Push</h1>
+            <p id="connection-status">正在检查连接…</p>
+          </div>
+        </div>
+        <span id="mode-pill" class="pill">检测中</span>
+      </header>
+
+      <main id="home-view">
+        <section id="install-card" class="card install-card" hidden>
+          <div class="install-heading">
+            <span class="install-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12"></path>
+                <path d="m8 7 4-4 4 4"></path>
+                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>添加到主屏幕</h2>
+              <p>iOS 只在主屏幕 App 中启用 Web Push。</p>
+            </div>
+          </div>
+          <ol class="install-steps">
+            <li>点击 Safari 工具栏的分享按钮。</li>
+            <li>选择“添加到主屏幕”。</li>
+            <li>从主屏幕打开 T3 Push，再开启通知。</li>
+          </ol>
+        </section>
+
+        <section class="card status-card">
+          <div class="status-heading">
+            <span id="status-dot" class="status-dot"></span>
+            <div>
+              <h2>通知服务</h2>
+              <p id="status-text">正在读取订阅状态…</p>
+            </div>
+          </div>
+          <p id="subscription-meta" class="meta"></p>
+          <div class="actions">
+            <button id="enable-button" class="button primary" type="button">
+              开启通知
+            </button>
+            <button id="sync-button" class="button secondary" type="button" hidden>
+              重新同步订阅
+            </button>
+            <button id="disable-button" class="button danger" type="button" hidden>
+              取消订阅
+            </button>
+          </div>
+          <p class="hint">
+            通知由你的自托管服务发送，不会经过第三方推送平台。
+          </p>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <h2>最近通知</h2>
+            <button id="refresh-button" class="link-button" type="button">
+              刷新
+            </button>
+          </div>
+          <ul id="notification-list" class="notification-list">
+            <li class="empty-state">正在读取…</li>
+          </ul>
+        </section>
+      </main>
+
+      <main id="open-view" hidden>
+        <section class="card landing-card">
+          <p id="open-eyebrow" class="eyebrow">来自 T3 Code</p>
+          <h2 id="open-title">正在载入通知…</h2>
+          <p id="open-body" class="landing-body"></p>
+          <div id="open-badges" class="badges"></div>
+          <div class="landing-actions">
+            <a id="open-deep-link" class="button primary big" href="t3code://">
+              在 T3 Code 中打开对话
+            </a>
+            <a id="open-universal-link" class="button secondary big" href="#" hidden>
+              用通用链接打开
+            </a>
+          </div>
+          <p id="open-hint" class="hint">
+            若没有自动打开，请点击上方按钮。
+          </p>
+          <a id="open-home-link" class="link-button centered" href="/">
+            返回首页
+          </a>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>T3 Push · 自托管通知服务</span>
+      </footer>
+    </div>
+  </body>
+</html>

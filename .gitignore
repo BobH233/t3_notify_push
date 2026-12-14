@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data & logs
+data/
+*.log
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,17 @@
+{
+  "name": "t3-web-push-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone NAS Web Push relay and PWA for T3 Code",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}
